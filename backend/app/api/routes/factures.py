@@ -31,27 +31,28 @@ def import_csv(
 
     for i, row in df.iterrows():
         try:
-            client = db.query(ClientDebiteur).filter_by(
-                pme_id=pme_id, email=row["client_email"]
-            ).first()
-            if not client:
-                client = ClientDebiteur(
-                    pme_id=pme_id,
-                    nom=row["client_nom"],
-                    email=row["client_email"],
-                )
-                db.add(client)
-                db.flush()
+            with db.begin_nested():
+                client = db.query(ClientDebiteur).filter_by(
+                    pme_id=pme_id, email=row["client_email"]
+                ).first()
+                if not client:
+                    client = ClientDebiteur(
+                        pme_id=pme_id,
+                        nom=row["client_nom"],
+                        email=row["client_email"],
+                    )
+                    db.add(client)
+                    db.flush()
 
-            facture = Facture(
-                client_id=client.id,
-                numero=str(row["numero"]),
-                montant=float(row["montant"]),
-                date_emission=date.fromisoformat(str(row["date_emission"])),
-                date_echeance=date.fromisoformat(str(row["date_echeance"])),
-                statut=StatutFacture.IMPAYEE,
-            )
-            db.add(facture)
+                facture = Facture(
+                    client_id=client.id,
+                    numero=str(row["numero"]),
+                    montant=float(row["montant"]),
+                    date_emission=date.fromisoformat(str(row["date_emission"])),
+                    date_echeance=date.fromisoformat(str(row["date_echeance"])),
+                    statut=StatutFacture.IMPAYEE,
+                )
+                db.add(facture)
             imported += 1
         except Exception as e:
             errors.append(f"Ligne {i + 2} : {e}")
