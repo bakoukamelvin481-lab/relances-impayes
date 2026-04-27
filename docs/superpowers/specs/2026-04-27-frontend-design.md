@@ -180,6 +180,17 @@ JWT_SECRET=same_secret_as_fastapi
 
 ---
 
+## Endpoints backend à ajouter
+
+Ces deux routes sont absentes du backend actuel et devront être créées dans le plan d'implémentation :
+
+| Route | Description |
+|-------|-------------|
+| `POST /auth/login` | Accepte `{email, password}`, retourne `{access_token}` (JWT signé avec `JWT_SECRET`) |
+| `GET /pmes` | Retourne la liste de toutes les PMEs `[{id, nom}]` pour alimenter le `PmeSelector` |
+
+---
+
 ## Ce qui est hors scope
 
 - Authentification OAuth (à ajouter plus tard)
