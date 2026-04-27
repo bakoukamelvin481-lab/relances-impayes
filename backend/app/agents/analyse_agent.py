@@ -3,20 +3,20 @@ from app.models.facture import StatutFacture
 
 class AnalyseAgent:
     def calculer_score_risque(self, client: ClientDebiteur) -> float:
-        """Retourne un score entre 0 (bon payeur) et 1 (mauvais payeur)."""
         factures = client.factures
         if not factures:
             return 0.5
-
-        payees = sum(1 for f in factures if f.statut == StatutFacture.PAYEE)
-        impayes = sum(1 for f in factures if f.statut == StatutFacture.IMPAYEE)
         total = len(factures)
-
-        taux_impaye = impayes / total if total > 0 else 0
-        return round(min(max(taux_impaye, 0.0), 1.0), 2)
+        # EN_LITIGE and IMPAYEE are fully risky; PARTIELLEMENT_PAYEE is half risky
+        score = sum(
+            1.0 if f.statut in (StatutFacture.IMPAYEE, StatutFacture.EN_LITIGE)
+            else 0.5 if f.statut == StatutFacture.PARTIELLEMENT_PAYEE
+            else 0.0
+            for f in factures
+        ) / total
+        return round(min(max(score, 0.0), 1.0), 2)
 
     def recommander_ton(self, score_risque: float, etape: int) -> str:
-        """Retourne le ton à adopter : cordial, neutre ou ferme."""
         if score_risque < 0.3 and etape <= 2:
             return "cordial"
         if score_risque > 0.6 or etape >= 3:
@@ -24,7 +24,6 @@ class AnalyseAgent:
         return "neutre"
 
     def resumer_contexte(self, client: ClientDebiteur, montant: float, jours_retard: int) -> dict:
-        """Retourne un dict de contexte pour l'orchestrateur."""
         score = self.calculer_score_risque(client)
         return {
             "client_nom": client.nom,
