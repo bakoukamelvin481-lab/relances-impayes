@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 from app.database import Base, get_db
+from app.api.deps import get_session
 import app.models  # noqa: F401 — registers all models with Base.metadata
 from app.main import app
 
@@ -42,6 +43,6 @@ def api_client(test_engine):
     def override():
         with Session(test_engine) as s:
             yield s
-    app.dependency_overrides[get_db] = override
+    app.dependency_overrides[get_session] = override
     yield TestClient(app)
     app.dependency_overrides.clear()
