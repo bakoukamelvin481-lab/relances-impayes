@@ -14,7 +14,7 @@ def list_regles(pme_id: int, db: Session = Depends(get_session)):
 
 @router.post("/", response_model=RegleOut)
 def create_regle(pme_id: int, regle: RegleCreate, db: Session = Depends(get_session)):
-    obj = RegleRelance(pme_id=pme_id, **regle.model_dump())
+    obj = RegleRelance(pme_id=pme_id, **regle.model_dump(exclude={"pme_id"}))
     db.add(obj)
     db.commit()
     db.refresh(obj)

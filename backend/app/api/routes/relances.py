@@ -32,6 +32,8 @@ def valider_relance(relance_id: int, db: Session = Depends(get_session)):
         raise HTTPException(status_code=404, detail="Relance introuvable")
     if relance.statut != StatutRelance.VALIDATION_REQUISE:
         raise HTTPException(status_code=400, detail="Cette relance n'est pas en attente de validation")
+    relance.statut = StatutRelance.EN_ATTENTE  # prevent double-dispatch
+    db.commit()
     envoyer_relance_validee.delay(relance_id)
     return {"message": "Courrier AR envoyé en traitement"}
 
