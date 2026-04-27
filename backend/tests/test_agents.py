@@ -61,6 +61,8 @@ def test_ton_neutre():
     assert ton == "neutre"
 
 from app.agents.redacteur_agent import RedacteurAgent
+from app.agents.email_agent import EmailAgent
+from app.agents.sms_agent import SMSAgent
 
 def test_rediger_email():
     agent = RedacteurAgent()
@@ -81,3 +83,25 @@ def test_rediger_email():
 
     assert len(contenu) > 10
     assert isinstance(contenu, str)
+
+def test_email_agent_envoie():
+    agent = EmailAgent()
+    with patch.object(agent, "_send_via_brevo", return_value={"messageId": "abc123"}) as mock_send:
+        result = agent.envoyer(
+            to_email="client@sa.fr",
+            to_name="Client SA",
+            subject="Relance facture FAC-001",
+            body="Madame, Monsieur...",
+        )
+    mock_send.assert_called_once()
+    assert result["success"] is True
+
+def test_sms_agent_envoie():
+    agent = SMSAgent()
+    with patch.object(agent, "_send_via_brevo_sms", return_value={"messageId": "sms123"}) as mock_send:
+        result = agent.envoyer(
+            to_phone="+33612345678",
+            message="Rappel facture FAC-001...",
+        )
+    mock_send.assert_called_once()
+    assert result["success"] is True
