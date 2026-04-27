@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from sqlalchemy.orm import Session
 from app.agents.analyse_agent import AnalyseAgent
 from app.agents.redacteur_agent import RedacteurAgent
@@ -78,7 +78,7 @@ class Orchestrator:
             statut=statut,
             contenu=contenu,
             pdf_path=pdf_path,
-            date_envoi=datetime.utcnow() if statut == StatutRelance.ENVOYE else None,
+            date_envoi=datetime.now(timezone.utc) if statut == StatutRelance.ENVOYE else None,
         )
         db.add(relance)
         db.commit()

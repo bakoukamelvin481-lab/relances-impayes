@@ -74,6 +74,9 @@ def test_orchestrator_courrier_requiert_validation():
         result = orchestrator.traiter_facture(facture, etape=3, db=MagicMock())
 
     assert result["statut"] == "validation_requise"
+    mock_save.assert_called_once()
+    args = mock_save.call_args[0]  # positional args
+    assert StatutRelance.VALIDATION_REQUISE in args
 
 
 def test_orchestrator_no_regle():
