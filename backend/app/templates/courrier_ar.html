@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12pt; margin: 40px; }
+  .header { margin-bottom: 40px; }
+  .expediteur { float: left; }
+  .destinataire { float: right; width: 250px; }
+  .clear { clear: both; }
+  .objet { margin-top: 30px; font-weight: bold; }
+  .corps { margin-top: 20px; line-height: 1.6; }
+  .signature { margin-top: 40px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="expediteur">
+      <strong>{{ pme_nom }}</strong>
+    </div>
+    <div class="destinataire">
+      <strong>{{ client_nom }}</strong><br>
+      {{ client_adresse }}
+    </div>
+    <div class="clear"></div>
+  </div>
+  <p>Le {{ date_envoi }}</p>
+  <p class="objet">Objet : Mise en demeure — Facture {{ numero_facture }} — {{ montant }}€</p>
+  <div class="corps">{{ corps_lettre }}</div>
+  <div class="signature">
+    <p>Cordialement,</p>
+    <p><strong>{{ pme_nom }}</strong></p>
+  </div>
+</body>
+</html>

@@ -105,3 +105,21 @@ def test_sms_agent_envoie():
         )
     mock_send.assert_called_once()
     assert result["success"] is True
+
+from app.agents.courrier_agent import CourrierAgent
+
+def test_courrier_agent_genere_pdf():
+    agent = CourrierAgent()
+    contexte = {
+        "client_nom": "Dupont SA",
+        "client_adresse": "12 rue de la Paix, 75001 Paris",
+        "pme_nom": "ACME SARL",
+        "numero_facture": "FAC-001",
+        "montant": 1500.0,
+        "jours_retard": 45,
+        "corps_lettre": "Madame, Monsieur, nous vous mettons en demeure...",
+    }
+    with patch.object(agent, "_generer_pdf", return_value="/tmp/courrier_FAC-001.pdf") as mock_pdf:
+        path = agent.generer_pdf(contexte)
+    mock_pdf.assert_called_once()
+    assert path.endswith(".pdf")
