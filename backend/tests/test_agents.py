@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from app.agents.analyse_agent import AnalyseAgent
 from app.models.client import ClientDebiteur
 from app.models.facture import Facture, StatutFacture
@@ -59,3 +59,25 @@ def test_ton_neutre():
     agent = AnalyseAgent()
     ton = agent.recommander_ton(score_risque=0.5, etape=2)
     assert ton == "neutre"
+
+from app.agents.redacteur_agent import RedacteurAgent
+
+def test_rediger_email():
+    agent = RedacteurAgent()
+    contexte = {
+        "client_nom": "Dupont SA",
+        "montant": 1500.0,
+        "jours_retard": 10,
+        "score_risque": 0.2,
+        "numero_facture": "FAC-001",
+        "pme_nom": "ACME SARL",
+    }
+    mock_response = MagicMock()
+    mock_response.content = [MagicMock(text="Madame, Monsieur, nous vous rappelons...")]
+
+    with patch.object(agent.client, "messages") as mock_messages:
+        mock_messages.create.return_value = mock_response
+        contenu = agent.rediger(canal="email", ton="cordial", etape=1, contexte=contexte)
+
+    assert len(contenu) > 10
+    assert isinstance(contenu, str)
