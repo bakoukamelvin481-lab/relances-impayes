@@ -1,3 +1,4 @@
+// frontend/app/(auth)/login/page.tsx
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -5,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { toast } from 'sonner'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -19,19 +19,25 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
 
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
 
-    if (res.ok) {
-      router.push('/')
-    } else {
-      setError('Email ou mot de passe incorrect.')
-      toast.error('Connexion échouée')
+      if (res.ok) {
+        router.push('/')
+      } else if (res.status === 503) {
+        setError('Service indisponible. Réessayez dans quelques instants.')
+      } else {
+        setError('Email ou mot de passe incorrect.')
+      }
+    } catch {
+      setError('Erreur réseau. Vérifiez votre connexion.')
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
