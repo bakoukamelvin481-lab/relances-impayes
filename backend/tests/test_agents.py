@@ -121,5 +121,5 @@ def test_courrier_agent_genere_pdf():
     }
     with patch.object(agent, "_generer_pdf", return_value="/tmp/courrier_FAC-001.pdf") as mock_pdf:
         path = agent.generer_pdf(contexte)
-    mock_pdf.assert_called_once()
+    mock_pdf.assert_called_once_with(contexte)
     assert path.endswith(".pdf")
