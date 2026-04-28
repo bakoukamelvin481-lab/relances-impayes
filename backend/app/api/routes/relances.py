@@ -22,7 +22,13 @@ def relances_en_attente(pme_id: int, db: Session = Depends(get_session)):
         )
         .all()
     )
-    return relances
+    result = []
+    for r in relances:
+        out = RelanceOut.model_validate(r)
+        out.client_nom = r.facture.client.nom
+        out.montant = r.facture.montant
+        result.append(out)
+    return result
 
 
 @router.post("/{relance_id}/valider")

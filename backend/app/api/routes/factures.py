@@ -6,9 +6,39 @@ import pandas as pd
 from app.api.deps import get_session
 from app.models.client import ClientDebiteur
 from app.models.facture import Facture, StatutFacture
-from app.schemas.facture import FactureOut, ImportCSVResult
+from app.schemas.facture import FactureOut, ImportCSVResult, FactureStats
 
 router = APIRouter()
+
+@router.get("/stats", response_model=FactureStats)
+def get_stats(pme_id: int, db: Session = Depends(get_session)):
+    from sqlalchemy import func
+    today = date.today()
+    total = (
+        db.query(func.count(Facture.id))
+        .join(ClientDebiteur)
+        .filter(ClientDebiteur.pme_id == pme_id)
+        .scalar()
+    ) or 0
+    impayes_q = (
+        db.query(Facture)
+        .join(ClientDebiteur)
+        .filter(
+            ClientDebiteur.pme_id == pme_id,
+            Facture.statut == StatutFacture.IMPAYEE,
+            Facture.date_echeance < today,
+        )
+        .all()
+    )
+    impayes = len(impayes_q)
+    montant_total_impaye = sum(f.montant for f in impayes_q)
+    taux = (total - impayes) / total if total > 0 else 0.0
+    return FactureStats(
+        total=total,
+        impayes=impayes,
+        montant_total_impaye=montant_total_impaye,
+        taux_recouvrement=round(taux, 4),
+    )
 
 @router.post("/import-csv", response_model=ImportCSVResult)
 def import_csv(
@@ -77,5 +107,6 @@ def list_impayes(pme_id: int, db: Session = Depends(get_session)):
     for f in factures:
         out = FactureOut.model_validate(f)
         out.jours_retard = (today - f.date_echeance).days
+        out.client_nom = f.client.nom
         result.append(out)
     return result
