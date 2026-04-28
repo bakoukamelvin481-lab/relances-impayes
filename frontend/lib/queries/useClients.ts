@@ -26,6 +26,7 @@ export function useTogglePause(pmeId: number | null) {
   const queryClient = useQueryClient()
   return useMutation<{ client_id: number; en_pause: boolean }, Error, number>({
     mutationFn: async (clientId: number) => {
+      if (!pmeId) throw new Error('Aucune PME sélectionnée')
       const { data } = await api.post(`/clients/${clientId}/pause`)
       return data
     },

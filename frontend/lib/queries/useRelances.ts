@@ -28,6 +28,7 @@ export function useValiderRelance(pmeId: number | null) {
   const queryClient = useQueryClient()
   return useMutation<void, Error, number>({
     mutationFn: async (relanceId: number) => {
+      if (!pmeId) throw new Error('Aucune PME sélectionnée')
       await api.post(`/relances/${relanceId}/valider`)
     },
     onSuccess: () => {
@@ -40,6 +41,7 @@ export function useRefuserRelance(pmeId: number | null) {
   const queryClient = useQueryClient()
   return useMutation<void, Error, number>({
     mutationFn: async (relanceId: number) => {
+      if (!pmeId) throw new Error('Aucune PME sélectionnée')
       await api.post(`/relances/${relanceId}/refuser`)
     },
     onSuccess: () => {

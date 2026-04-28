@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body className={inter.className}>
         {children}
-        <Toaster richColors position="top-right" />
+        <Toaster richColors position="top-right" duration={4000} />
       </body>
     </html>
   )

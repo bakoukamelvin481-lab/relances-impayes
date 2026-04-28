@@ -33,6 +33,7 @@ export function useCreateRegle(pmeId: number | null) {
   const queryClient = useQueryClient()
   return useMutation<Regle, Error, RegleCreate>({
     mutationFn: async (regle: RegleCreate) => {
+      if (!pmeId) throw new Error('Aucune PME sélectionnée')
       const { data } = await api.post(`/regles/?pme_id=${pmeId}`, regle)
       return data
     },
@@ -46,6 +47,7 @@ export function useDeleteRegle(pmeId: number | null) {
   const queryClient = useQueryClient()
   return useMutation<void, Error, number>({
     mutationFn: async (regleId: number) => {
+      if (!pmeId) throw new Error('Aucune PME sélectionnée')
       await api.delete(`/regles/${regleId}`)
     },
     onSuccess: () => {

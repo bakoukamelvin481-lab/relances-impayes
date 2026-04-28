@@ -34,6 +34,7 @@ export function useImportCsv(pmeId: number | null) {
   const queryClient = useQueryClient()
   return useMutation<ImportResult, Error, File>({
     mutationFn: async (file: File) => {
+      if (!pmeId) throw new Error('Aucune PME sélectionnée')
       const form = new FormData()
       form.append('file', file)
       form.append('pme_id', String(pmeId))

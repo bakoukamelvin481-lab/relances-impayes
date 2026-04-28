@@ -25,7 +25,7 @@ const mockFactures: Facture[] = [
 ]
 
 export const handlers = [
-  http.get('/api/proxy/factures/impayes', () => {
+  http.get('http://localhost/api/proxy/factures/impayes', () => {
     return HttpResponse.json(mockFactures)
   }),
 ]
