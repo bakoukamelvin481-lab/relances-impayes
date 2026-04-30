@@ -1,6 +1,10 @@
 # backend/app/main.py
 from fastapi import FastAPI
 from app.api.routes import factures, clients, relances, regles, auth, pmes
+from app.database import engine, Base
+import app.models  # noqa: F401 — registers all models before create_all
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Relances Impayées API", version="1.0.0")
 
