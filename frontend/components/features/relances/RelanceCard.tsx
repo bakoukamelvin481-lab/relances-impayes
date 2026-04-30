@@ -7,6 +7,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
+import { formatMontant } from '@/lib/utils'
 import type { Relance } from '@/lib/queries/useRelances'
 
 const CANAL_LABELS: Record<string, string> = {
@@ -48,9 +49,10 @@ export function RelanceCard({ relance, onValider, onRefuser }: Props) {
       <Card data-testid="relance-card">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">
-              Facture #{relance.facture_id} — Étape {relance.etape}
-            </CardTitle>
+            <div>
+              <CardTitle className="text-base">{relance.client_nom} — Étape {relance.etape}</CardTitle>
+              <p className="text-sm text-muted-foreground">{formatMontant(relance.montant)}</p>
+            </div>
             <Badge variant="outline">{CANAL_LABELS[relance.canal]}</Badge>
           </div>
         </CardHeader>

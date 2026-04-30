@@ -10,6 +10,7 @@ const mockFactures: Facture[] = [
     date_echeance: '2026-02-01',
     statut: 'impayee',
     client_id: 1,
+    client_nom: 'Client A',
     jours_retard: 85,
   },
   {
@@ -20,6 +21,7 @@ const mockFactures: Facture[] = [
     date_echeance: '2026-02-15',
     statut: 'impayee',
     client_id: 2,
+    client_nom: 'Client B',
     jours_retard: 71,
   },
 ]

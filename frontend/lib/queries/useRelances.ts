@@ -10,6 +10,8 @@ export interface Relance {
   statut: 'en_attente' | 'validation_requise' | 'envoye' | 'echec'
   contenu: string | null
   date_envoi: string | null
+  client_nom: string
+  montant: number
 }
 
 export function useRelancesEnAttente(pmeId: number | null) {

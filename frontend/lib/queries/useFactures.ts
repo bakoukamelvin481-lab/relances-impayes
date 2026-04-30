@@ -10,6 +10,7 @@ export interface Facture {
   date_echeance: string
   statut: 'impayee' | 'partiellement_payee' | 'payee' | 'en_litige'
   client_id: number
+  client_nom: string
   jours_retard: number
 }
 
@@ -23,6 +24,25 @@ export function useFacturesImpayes(pmeId: number | null) {
     queryKey: ['factures', 'impayes', pmeId],
     queryFn: async () => {
       const { data } = await api.get(`/factures/impayes?pme_id=${pmeId}`)
+      return data
+    },
+    enabled: !!pmeId,
+    refetchInterval: 60_000,
+  })
+}
+
+export interface FactureStats {
+  total: number
+  impayes: number
+  montant_total_impaye: number
+  taux_recouvrement: number
+}
+
+export function useFactureStats(pmeId: number | null) {
+  return useQuery<FactureStats>({
+    queryKey: ['factures', 'stats', pmeId],
+    queryFn: async () => {
+      const { data } = await api.get(`/factures/stats?pme_id=${pmeId}`)
       return data
     },
     enabled: !!pmeId,

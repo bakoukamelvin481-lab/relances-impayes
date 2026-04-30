@@ -96,7 +96,7 @@ export function FacturesTable({ factures }: Props) {
           ) : sorted.map(f => (
             <tr key={f.id} className="border-t hover:bg-slate-50">
               <td className="px-4 py-3 font-mono text-xs">{f.numero}</td>
-              <td className="px-4 py-3">{f.client_id}</td>
+              <td className="px-4 py-3">{f.client_nom}</td>
               <td className="px-4 py-3 text-right">{formatMontant(f.montant)}</td>
               <td className="px-4 py-3 text-right font-medium text-destructive">
                 {f.jours_retard}j
