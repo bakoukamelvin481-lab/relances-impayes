@@ -106,3 +106,43 @@ def test_relance_404_on_missing(api_client):
 
     r = api_client.post("/clients/99999/pause")
     assert r.status_code == 404
+
+
+def test_en_attente_validation_client_nom_et_montant(api_client, db):
+    pme = PME(nom="PME Validation", email=f"valnom-{uuid.uuid4()}@test.fr")
+    db.add(pme)
+    db.commit()
+
+    client_obj = ClientDebiteur(pme_id=pme.id, nom="Société Gamma", email=f"gamma-{uuid.uuid4()}@test.fr")
+    db.add(client_obj)
+    db.commit()
+
+    facture = Facture(
+        client_id=client_obj.id,
+        numero="FAC-VAL-NOM-001",
+        montant=4500.0,
+        date_emission=date(2026, 1, 1),
+        date_echeance=date(2026, 2, 1),
+        statut=StatutFacture.IMPAYEE,
+    )
+    db.add(facture)
+    db.commit()
+
+    relance = Relance(
+        facture_id=facture.id,
+        etape=2,
+        canal=CanalRelance.EMAIL,
+        statut=StatutRelance.VALIDATION_REQUISE,
+        contenu="Relance test",
+    )
+    db.add(relance)
+    db.commit()
+
+    r = api_client.get(f"/relances/en-attente-validation?pme_id={pme.id}")
+    assert r.status_code == 200
+    pending = r.json()
+    matching = [p for p in pending if p["id"] == relance.id]
+    assert len(matching) == 1
+    item = matching[0]
+    assert item["client_nom"] == "Société Gamma"
+    assert item["montant"] == 4500.0
