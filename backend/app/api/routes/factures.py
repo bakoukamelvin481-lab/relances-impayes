@@ -1,4 +1,5 @@
 import io
+import re
 from datetime import date
 from fastapi import APIRouter, UploadFile, File, Form, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -9,6 +10,37 @@ from app.models.facture import Facture, StatutFacture
 from app.schemas.facture import FactureOut, ImportCSVResult, FactureStats
 
 router = APIRouter()
+
+_COLUMN_ALIASES: dict[str, list[str]] = {
+    "numero":        ["numero_facture", "n_facture", "num_facture", "invoice_number", "numéro", "numero"],
+    "client_nom":    ["client", "nom_client", "société", "societe", "company", "nom", "client_nom"],
+    "client_email":  ["email", "mail", "email_client", "courriel", "client_email"],
+    "montant":       ["montant_ttc", "montant_ht", "total", "prix", "amount", "montant"],
+    "date_emission": ["date", "date_facture", "emission", "created_at", "date_emission"],
+    "date_echeance": ["echeance", "date_limite", "due_date", "deadline", "date_echeance"],
+}
+
+def _normalize(s: str) -> str:
+    s = s.lower().strip()
+    s = s.replace("é", "e").replace("è", "e").replace("ê", "e")
+    s = s.replace("à", "a").replace("â", "a")
+    s = s.replace("ô", "o").replace("ù", "u").replace("û", "u").replace("ç", "c")
+    return re.sub(r"[^a-z0-9]", "", s)
+
+_ALIAS_LOOKUP: dict[str, str] = {
+    _normalize(alias): canonical
+    for canonical, aliases in _COLUMN_ALIASES.items()
+    for alias in aliases
+}
+
+def _map_columns(df: pd.DataFrame) -> pd.DataFrame:
+    rename: dict[str, str] = {}
+    for col in df.columns:
+        canonical = _ALIAS_LOOKUP.get(_normalize(col))
+        if canonical and canonical not in rename.values():
+            rename[col] = canonical
+    return df.rename(columns=rename)
+
 
 @router.get("/stats", response_model=FactureStats)
 def get_stats(pme_id: int, db: Session = Depends(get_session)):
@@ -50,6 +82,8 @@ def import_csv(
         df = pd.read_csv(io.BytesIO(file.file.read()))
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Fichier CSV invalide : {e}")
+
+    df = _map_columns(df)
 
     required_cols = {"numero", "client_nom", "client_email", "montant", "date_emission", "date_echeance"}
     if not required_cols.issubset(df.columns):

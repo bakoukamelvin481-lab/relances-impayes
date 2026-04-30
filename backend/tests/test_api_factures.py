@@ -96,3 +96,27 @@ def test_factures_stats(client):
     assert data["total"] == 2
     assert data["impayes"] == 2
     assert data["taux_recouvrement"] == 0.0
+
+
+def test_import_csv_column_aliases(client):
+    # Uses non-canonical column names that should be mapped automatically
+    csv_content = (
+        "n_facture,nom_client,email_client,montant_ttc,date_facture,date_limite\n"
+        "FAC-ALIAS-001,Alias Corp,alias@corp.fr,2000.00,2026-01-01,2026-02-01\n"
+    )
+    response = client.post(
+        "/factures/import-csv",
+        files={"file": ("factures.csv", io.BytesIO(csv_content.encode()), "text/csv")},
+        data={"pme_id": 4},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["imported"] == 1
+    assert data["errors"] == []
+
+    response = client.get("/factures/impayes?pme_id=4")
+    assert response.status_code == 200
+    items = response.json()
+    assert len(items) == 1
+    assert items[0]["client_nom"] == "Alias Corp"
+    assert items[0]["numero"] == "FAC-ALIAS-001"
