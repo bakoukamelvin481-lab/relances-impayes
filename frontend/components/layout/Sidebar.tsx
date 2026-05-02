@@ -1,4 +1,3 @@
-// frontend/components/layout/Sidebar.tsx
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -9,11 +8,11 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: '📊' },
-  { href: '/factures', label: 'Factures impayées', icon: '📄' },
-  { href: '/clients', label: 'Clients', icon: '👤' },
-  { href: '/relances', label: 'File de validation', icon: '📬' },
-  { href: '/regles', label: 'Règles de relance', icon: '⚙️' },
+  { href: '/dashboard', label: 'Dashboard', icon: '📊' },
+  { href: '/dashboard/factures', label: 'Factures impayées', icon: '📄' },
+  { href: '/dashboard/clients', label: 'Clients', icon: '👤' },
+  { href: '/dashboard/relances', label: 'File de validation', icon: '📬' },
+  { href: '/dashboard/regles', label: 'Règles de relance', icon: '⚙️' },
 ]
 
 export function Sidebar() {
@@ -49,7 +48,7 @@ export function Sidebar() {
           >
             <span>{item.icon}</span>
             <span>{item.label}</span>
-            {item.href === '/relances' && nbEnAttente > 0 && (
+            {item.href === '/dashboard/relances' && nbEnAttente > 0 && (
               <Badge variant="destructive" className="ml-auto text-xs">
                 {nbEnAttente}
               </Badge>
