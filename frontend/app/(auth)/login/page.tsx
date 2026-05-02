@@ -27,7 +27,7 @@ export default function LoginPage() {
       })
 
       if (res.ok) {
-        router.push('/')
+        router.push('/dashboard')
       } else if (res.status === 503) {
         setError('Service indisponible. Réessayez dans quelques instants.')
       } else {

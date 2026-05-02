@@ -3,13 +3,16 @@ import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get('token')?.value
-  const isLoginPage = request.nextUrl.pathname.startsWith('/login')
+  const { pathname } = request.nextUrl
 
-  if (!token && !isLoginPage) {
+  const isLoginPage = pathname === '/login'
+  const isDashboard = pathname.startsWith('/dashboard')
+
+  if (isDashboard && !token) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
   if (token && isLoginPage) {
-    return NextResponse.redirect(new URL('/', request.url))
+    return NextResponse.redirect(new URL('/dashboard', request.url))
   }
   return NextResponse.next()
 }
